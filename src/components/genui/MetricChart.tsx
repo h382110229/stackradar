@@ -16,7 +16,12 @@ export interface MetricChartProps {
   defaultView?: "bar" | "radar";
 }
 
-const HAWK_PALETTE = ["#D6AD5C", "#39C7B0", "#F4A259", "#8E9898"];
+const HAWK_PALETTE = [
+  "var(--hawk-gold)",
+  "var(--hawk-teal)",
+  "var(--hawk-amber)",
+  "var(--hawk-text-secondary)",
+];
 
 export function MetricChart({
   title,
@@ -151,7 +156,7 @@ function RadarSvg({
               key={ring}
               points={pts}
               fill="none"
-              stroke="rgba(243, 239, 229, 0.08)"
+              stroke="var(--hawk-border-strong)"
               strokeWidth="1"
             />
           );
@@ -167,7 +172,7 @@ function RadarSvg({
                 y1={cy}
                 x2={outer.x}
                 y2={outer.y}
-                stroke="rgba(243, 239, 229, 0.08)"
+                stroke="var(--hawk-border-strong)"
                 strokeWidth="1"
               />
               <text
@@ -175,7 +180,7 @@ function RadarSvg({
                 y={textPos.y}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                fill="#8E9898"
+                fill="var(--hawk-text-secondary)"
                 fontSize="10"
                 fontWeight="500"
               >

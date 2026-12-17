@@ -40,10 +40,56 @@
   --hawk-text-body: #dbd6ca;
   --hawk-text-secondary: #8e9898;
   --hawk-text-muted: #525c5e;
+  --hawk-on-primary: #080b0c;
+  --hawk-code-bg: #080b0c;
+  --hawk-spotlight-tint: rgba(214, 173, 92, 0.14);
+  --hawk-winner-row-bg: rgba(214, 173, 92, 0.04);
+  --hawk-best-cost-bg: rgba(57, 199, 176, 0.05);
 
   --radius-lg: 12px;
   --radius-md: 8px;
   --radius-sm: 6px;
+}
+
+/* Hawk Brand UI v3.0 — Light Mode (Warm Paper + Deep Bronze Gold) */
+:root[data-theme="light"] {
+  --hawk-bg: #fafaf8;
+  --hawk-surface-1: #ffffff;
+  --hawk-surface-2: #f3f2ee;
+  --hawk-surface-3: #eae8e1;
+
+  --hawk-border-top: #d6d2c8;
+  --hawk-border-side: #e2dfd7;
+  --hawk-border-strong: #d6d2c8;
+
+  --hawk-gold: #9a6b1f;
+  --hawk-gold-hover: #b6822b;
+  --hawk-gold-active: #7a5316;
+  --hawk-gold-tint: rgba(154, 107, 31, 0.1);
+  --hawk-gold-border: rgba(154, 107, 31, 0.28);
+
+  --hawk-teal: #1f7a4d;
+  --hawk-teal-start: #175c3a;
+  --hawk-teal-tint: rgba(31, 122, 77, 0.1);
+  --hawk-teal-border: rgba(31, 122, 77, 0.28);
+
+  --hawk-amber: #b45309;
+  --hawk-amber-tint: rgba(180, 83, 9, 0.1);
+  --hawk-amber-border: rgba(180, 83, 9, 0.28);
+
+  --hawk-coral: #be1d45;
+  --hawk-coral-tint: rgba(190, 29, 69, 0.1);
+  --hawk-coral-border: rgba(190, 29, 69, 0.28);
+
+  --hawk-text-primary: #1a1d1e;
+  --hawk-text-body: #2e3436;
+  --hawk-text-secondary: #5c6366;
+  --hawk-text-muted: #959c9f;
+  --hawk-on-primary: #ffffff;
+  --hawk-code-bg: #f3f2ee;
+  --hawk-spotlight-tint: rgba(154, 107, 31, 0.1);
+  --hawk-winner-row-bg: rgba(154, 107, 31, 0.05);
+  --hawk-best-cost-bg: rgba(31, 122, 77, 0.06);
 }
 
 *,
@@ -116,7 +162,7 @@ button {
   transition: opacity 0.2s ease;
   background: radial-gradient(
     280px circle at var(--mouse-x, -300px) var(--mouse-y, -300px),
-    rgba(214, 173, 92, 0.14),
+    var(--hawk-spotlight-tint),
     transparent 70%
   );
   z-index: 0;
@@ -379,7 +425,7 @@ button {
   font-size: 13px;
   font-weight: 700;
   background-color: var(--hawk-gold);
-  color: var(--hawk-bg);
+  color: var(--hawk-on-primary);
   transition: background-color 0.12s ease, transform 0.1s ease;
   white-space: nowrap;
 }
@@ -1095,7 +1141,7 @@ button {
 }
 
 .sr-tr-winner {
-  background-color: rgba(214, 173, 92, 0.04);
+  background-color: var(--hawk-winner-row-bg);
 }
 
 .sr-td-contender {
@@ -1323,7 +1369,7 @@ button {
 
 .sr-cost-row-best {
   border-color: var(--hawk-teal-border);
-  background-color: rgba(57, 199, 176, 0.05);
+  background-color: var(--hawk-best-cost-bg);
 }
 
 .sr-cost-row-top {
@@ -1377,11 +1423,11 @@ button {
 }
 
 .sr-cost-bar-best {
-  background: linear-gradient(90deg, #d6ad5c 0%, #39c7b0 100%);
+  background: linear-gradient(90deg, var(--hawk-gold) 0%, var(--hawk-teal) 100%);
 }
 
 .sr-cost-bar-std {
-  background: linear-gradient(90deg, #289e8b 0%, #39c7b0 100%);
+  background: linear-gradient(90deg, var(--hawk-teal-start) 0%, var(--hawk-teal) 100%);
   opacity: 0.45;
 }
 
@@ -1527,7 +1573,7 @@ button {
 .sr-code-block {
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  background-color: var(--hawk-bg);
+  background-color: var(--hawk-code-bg);
   border: 1px solid var(--hawk-border-side);
   font-family: var(--font-mono), monospace;
   font-size: 12px;

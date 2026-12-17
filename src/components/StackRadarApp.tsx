@@ -20,8 +20,11 @@ interface RuntimeStatus {
   model: string;
 }
 
+const THEME_STORAGE_KEY = "stackradar-theme";
+
 export function StackRadarApp() {
   const [locale, setLocale] = useState<Locale>("en");
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [query, setQuery] = useState("");
   const [activeQuery, setActiveQuery] = useState("");
   const [openUiStream, setOpenUiStream] = useState<string | null>(null);
@@ -51,16 +54,36 @@ export function StackRadarApp() {
   const t = DICTIONARIES[locale];
   const presets = getPresetDatasets(locale);
 
-  // Hydrate persisted locale from localStorage (defaults to "en")
+  // Hydrate persisted locale and theme from localStorage (defaults: "en", "dark")
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-      if (saved === "zh" || saved === "en") {
-        setLocale(saved);
+      const savedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+      if (savedLocale === "zh" || savedLocale === "en") {
+        setLocale(savedLocale);
+      }
+      const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === "light" || savedTheme === "dark") {
+        setTheme(savedTheme);
+        document.documentElement.dataset.theme = savedTheme;
+      } else {
+        document.documentElement.dataset.theme = "dark";
       }
     } catch {
-      // Ignore storage errors in restricted environments
+      document.documentElement.dataset.theme = "dark";
     }
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
   }, []);
 
   // Fetch runtime mode status
@@ -322,11 +345,11 @@ export function StackRadarApp() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                   <path
                     d="M4 4H8V10.5H16V4H20V20H16V13.5H8V20H4V4Z"
-                    fill="#D6AD5C"
+                    fill="var(--hawk-gold)"
                   />
                   <path
                     d="M18.5 18.5C19.6046 18.5 20.5 19.3954 20.5 20.5C20.5 21.6046 19.6046 22.5 18.5 22.5C17.3954 22.5 16.5 21.6046 16.5 20.5C16.5 19.3954 17.3954 18.5 18.5 18.5Z"
-                    fill="#39C7B0"
+                    fill="var(--hawk-teal)"
                   />
                 </svg>
               </div>
@@ -392,6 +415,27 @@ export function StackRadarApp() {
                 <span className="sr-dot-sep">/</span>
                 <span>{status.hasMonidKey ? t.statusLiveMonid : t.statusMockMonid}</span>
               </div>
+
+              {/* Dark / Light Theme Toggle */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="sr-ghost-btn"
+                aria-label={theme === "dark" ? t.themeSwitchToLight : t.themeSwitchToDark}
+                title={theme === "dark" ? t.themeSwitchToLight : t.themeSwitchToDark}
+              >
+                {theme === "dark" ? (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2V4M12 20V22M4.93 4.93L6.34 6.34M17.66 17.66L19.07 19.07M2 12H4M20 12H22M6.34 17.66L4.93 19.07M19.07 4.93L17.66 6.34" />
+                  </svg>
+                ) : (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                  </svg>
+                )}
+                <span>{theme === "dark" ? t.themeLight : t.themeDark}</span>
+              </button>
 
               {/* EN / 中文 Segmented Toggle */}
               <div className="sr-segmented sr-locale-toggle" role="group" aria-label="Language">

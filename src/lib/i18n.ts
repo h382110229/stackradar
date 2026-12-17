@@ -81,6 +81,10 @@ export interface Dictionary {
   drillGotchas: string;
   drillChecklist: string;
   drillQuickConfig: string;
+  themeDark: string;
+  themeLight: string;
+  themeSwitchToLight: string;
+  themeSwitchToDark: string;
 }
 
 export const DICTIONARIES: Record<Locale, Dictionary> = {
@@ -160,6 +164,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     drillGotchas: "WATCH-OUTS & GOTCHAS",
     drillChecklist: "PRODUCTION READINESS CHECKLIST",
     drillQuickConfig: "QUICK-START CONFIG",
+    themeDark: "Dark",
+    themeLight: "Light",
+    themeSwitchToLight: "Switch to Light mode",
+    themeSwitchToDark: "Switch to Dark mode",
   },
   zh: {
     brandTag: "OPENUI",
@@ -237,5 +245,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     drillGotchas: "风险与避坑提示",
     drillChecklist: "生产就绪检查清单",
     drillQuickConfig: "快速接入配置",
+    themeDark: "深色",
+    themeLight: "浅色",
+    themeSwitchToLight: "切换至浅色模式",
+    themeSwitchToDark: "切换至深色模式",
   },
 };
