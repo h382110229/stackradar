@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useLocale } from "@/lib/locale-context";
 
 export interface MetricSeries {
   name: string;
@@ -15,7 +16,7 @@ export interface MetricChartProps {
   defaultView?: "bar" | "radar";
 }
 
-const DEFAULT_PALETTE = ["#34d399", "#38bdf8", "#a78bfa", "#fbbf24"];
+const HAWK_PALETTE = ["#D6AD5C", "#39C7B0", "#F4A259", "#8E9898"];
 
 export function MetricChart({
   title,
@@ -23,15 +24,16 @@ export function MetricChart({
   series,
   defaultView = "bar",
 }: MetricChartProps) {
+  const { t } = useLocale();
   const [view, setView] = useState<"bar" | "radar">(defaultView);
   const safeMetrics = Array.isArray(metrics) ? metrics : [];
   const safeSeries = Array.isArray(series) ? series : [];
 
   return (
-    <section className="sr-card sr-chart-card">
+    <section className="sr-card sr-chart-card" data-spotlight="true">
       <div className="sr-card-header">
         <div>
-          <span className="sr-label">BENCHMARK SCORES (0–100)</span>
+          <span className="sr-label">{t.chartLabel}</span>
           <h3 className="sr-card-title">{title}</h3>
         </div>
         <div className="sr-segmented" role="tablist" aria-label="Chart view">
@@ -42,7 +44,7 @@ export function MetricChart({
             className={`sr-seg-btn ${view === "bar" ? "sr-seg-active" : ""}`}
             onClick={() => setView("bar")}
           >
-            Bar
+            {t.chartBar}
           </button>
           <button
             type="button"
@@ -51,14 +53,14 @@ export function MetricChart({
             className={`sr-seg-btn ${view === "radar" ? "sr-seg-active" : ""}`}
             onClick={() => setView("radar")}
           >
-            Radar
+            {t.chartRadar}
           </button>
         </div>
       </div>
 
       <div className="sr-legend">
         {safeSeries.map((s, idx) => {
-          const color = s.color || DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length];
+          const color = HAWK_PALETTE[idx % HAWK_PALETTE.length];
           return (
             <div key={`${s.name}-${idx}`} className="sr-legend-item">
               <span className="sr-legend-swatch" style={{ backgroundColor: color }} />
@@ -76,7 +78,7 @@ export function MetricChart({
               <div className="sr-bar-tracks">
                 {safeSeries.map((s, sIdx) => {
                   const val = Math.max(0, Math.min(100, Number(s.values?.[mIdx]) || 0));
-                  const color = s.color || DEFAULT_PALETTE[sIdx % DEFAULT_PALETTE.length];
+                  const color = HAWK_PALETTE[sIdx % HAWK_PALETTE.length];
                   return (
                     <div key={`${s.name}-${sIdx}`} className="sr-bar-row">
                       <span className="sr-bar-series-name">{s.name}</span>
@@ -86,7 +88,7 @@ export function MetricChart({
                           style={{ width: `${val}%`, backgroundColor: color }}
                         />
                       </div>
-                      <span className="sr-bar-num sr-mono">{val}</span>
+                      <span className="sr-bar-num sr-mono sr-tabular">{val}</span>
                     </div>
                   );
                 })}
@@ -95,7 +97,11 @@ export function MetricChart({
           ))}
         </div>
       ) : (
-        <RadarSvg metrics={safeMetrics} series={safeSeries} />
+        <RadarSvg
+          metrics={safeMetrics}
+          series={safeSeries}
+          minMetricsMessage={t.chartRadarMinMetrics}
+        />
       )}
     </section>
   );
@@ -104,13 +110,15 @@ export function MetricChart({
 function RadarSvg({
   metrics,
   series,
+  minMetricsMessage,
 }: {
   metrics: string[];
   series: MetricSeries[];
+  minMetricsMessage: string;
 }) {
   const count = metrics.length;
   if (count < 3) {
-    return <div className="sr-hint">Radar view requires at least 3 metrics.</div>;
+    return <div className="sr-hint">{minMetricsMessage}</div>;
   }
 
   const size = 280;
@@ -130,7 +138,7 @@ function RadarSvg({
 
   return (
     <div className="sr-radar-wrap">
-      <svg viewBox={`0 0 ${size} ${size}`} className="sr-radar-svg" role="img" aria-label="Radar comparison chart">
+      <svg viewBox="-46 -12 372 304" className="sr-radar-svg" role="img" aria-label="Radar comparison chart">
         {rings.map((ring) => {
           const pts = metrics
             .map((_, i) => {
@@ -143,7 +151,7 @@ function RadarSvg({
               key={ring}
               points={pts}
               fill="none"
-              stroke="rgba(255,255,255,0.09)"
+              stroke="rgba(243, 239, 229, 0.08)"
               strokeWidth="1"
             />
           );
@@ -159,7 +167,7 @@ function RadarSvg({
                 y1={cy}
                 x2={outer.x}
                 y2={outer.y}
-                stroke="rgba(255,255,255,0.08)"
+                stroke="rgba(243, 239, 229, 0.08)"
                 strokeWidth="1"
               />
               <text
@@ -167,7 +175,7 @@ function RadarSvg({
                 y={textPos.y}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                fill="#94a3b8"
+                fill="#8E9898"
                 fontSize="10"
                 fontWeight="500"
               >
@@ -178,7 +186,7 @@ function RadarSvg({
         })}
 
         {series.map((s, sIdx) => {
-          const color = s.color || DEFAULT_PALETTE[sIdx % DEFAULT_PALETTE.length];
+          const color = HAWK_PALETTE[sIdx % HAWK_PALETTE.length];
           const pts = metrics
             .map((_, i) => {
               const v = Math.max(0, Math.min(100, Number(s.values?.[i]) || 0));
@@ -191,9 +199,9 @@ function RadarSvg({
               key={`${s.name}-${sIdx}`}
               points={pts}
               fill={color}
-              fillOpacity="0.16"
+              fillOpacity="0.14"
               stroke={color}
-              strokeWidth="2"
+              strokeWidth="1.8"
             />
           );
         })}

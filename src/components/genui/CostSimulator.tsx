@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useLocale } from "@/lib/locale-context";
 
 export interface CostContender {
   name: string;
@@ -20,7 +21,6 @@ export interface CostSimulatorProps {
 
 function formatUsd(amount: number): string {
   if (amount < 1) return `$${amount.toFixed(2)}`;
-  if (amount < 1000) return `$${Math.round(amount).toLocaleString("en-US")}`;
   return `$${Math.round(amount).toLocaleString("en-US")}`;
 }
 
@@ -32,6 +32,7 @@ export function CostSimulator({
   defaultVolume = 50,
   contenders,
 }: CostSimulatorProps) {
+  const { t } = useLocale();
   const safeMin = Number(minVolume) || 1;
   const safeMax = Number(maxVolume) || 500;
   const initialVol = Math.max(safeMin, Math.min(safeMax, Number(defaultVolume) || 50));
@@ -54,7 +55,10 @@ export function CostSimulator({
       })
       .sort((a, b) => a.total - b.total);
 
-  const initialWinner = useMemo(() => computeCosts(initialVol)[0]?.name ?? "", [safeContenders, initialVol]);
+  const initialWinner = useMemo(
+    () => computeCosts(initialVol)[0]?.name ?? "",
+    [safeContenders, initialVol],
+  );
   const ranked = useMemo(() => computeCosts(volume), [safeContenders, volume]);
 
   const currentWinner = ranked[0]?.name ?? "";
@@ -64,27 +68,32 @@ export function CostSimulator({
   const presets = [1, 10, 50, 150, 500].filter((p) => p >= safeMin && p <= safeMax);
 
   return (
-    <section className="sr-card sr-cost-card">
+    <section className="sr-card sr-cost-card" data-spotlight="true">
       <div className="sr-card-header">
         <div>
-          <span className="sr-label">INTERACTIVE COST SIMULATOR</span>
+          <span className="sr-label">{t.costLabel}</span>
           <h3 className="sr-card-title">{title}</h3>
         </div>
         {winnerFlipped ? (
           <span className="sr-pill sr-pill-amber sr-flip-badge">
-            ⚡ Winner flipped to {currentWinner}!
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 5.5H13.5M10.5 2.5L13.5 5.5L10.5 8.5M13.5 10.5H2.5M5.5 7.5L2.5 10.5L5.5 13.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>
+              {t.costWinnerFlipped} {currentWinner}
+            </span>
           </span>
         ) : (
-          <span className="sr-pill sr-pill-emerald">
-            Lowest TCO: {currentWinner || "—"}
+          <span className="sr-pill sr-pill-teal">
+            {t.costLowestTco}: {currentWinner || "—"}
           </span>
         )}
       </div>
 
       <div className="sr-slider-panel">
         <div className="sr-slider-top">
-          <span className="sr-slider-label">Monthly Scale</span>
-          <span className="sr-slider-value sr-mono">
+          <span className="sr-slider-label">{t.costMonthlyScale}</span>
+          <span className="sr-slider-value sr-mono sr-tabular">
             {volume} {unitLabel}
           </span>
         </div>
@@ -97,7 +106,7 @@ export function CostSimulator({
           value={volume}
           onChange={(e) => setVolume(Number(e.target.value))}
           className="sr-range"
-          aria-label={`Monthly volume in ${unitLabel}`}
+          aria-label={`${t.costMonthlyScale} (${unitLabel})`}
         />
 
         <div className="sr-slider-presets">
@@ -106,7 +115,7 @@ export function CostSimulator({
               key={p}
               type="button"
               onClick={() => setVolume(p)}
-              className={`sr-preset-chip sr-mono ${volume === p ? "sr-preset-chip-active" : ""}`}
+              className={`sr-preset-chip sr-mono sr-tabular ${volume === p ? "sr-preset-chip-active" : ""}`}
             >
               {p}M
             </button>
@@ -128,21 +137,24 @@ export function CostSimulator({
                 <div className="sr-cost-name-wrap">
                   <span className="sr-cost-name">{item.name}</span>
                   {isBest && (
-                    <span className={`sr-mini-badge ${winnerFlipped ? "sr-badge-flip" : "sr-badge-win"}`}>
-                      {winnerFlipped ? "NEW WINNER" : "CHEAPEST"}
+                    <span className={`sr-mini-badge ${winnerFlipped ? "sr-status-amber" : "sr-status-teal"}`}>
+                      {winnerFlipped ? t.costNewWinner : t.costCheapest}
                     </span>
                   )}
                 </div>
                 <div className="sr-cost-amount-wrap">
-                  <span className="sr-cost-amount sr-mono">{formatUsd(item.total)}/mo</span>
+                  <span className="sr-cost-amount sr-mono sr-tabular">
+                    {formatUsd(item.total)}
+                    {t.costPerMonth}
+                  </span>
                   {!isBest && deltaVsBest > 0 && (
-                    <span className="sr-cost-delta sr-mono">+{formatUsd(deltaVsBest)}</span>
+                    <span className="sr-cost-delta sr-mono sr-tabular">+{formatUsd(deltaVsBest)}</span>
                   )}
                 </div>
               </div>
               <div className="sr-cost-bar-track">
                 <div
-                  className={`sr-cost-bar-fill ${isBest ? "sr-cost-bar-best" : ""}`}
+                  className={`sr-cost-bar-fill ${isBest ? "sr-cost-bar-best" : "sr-cost-bar-std"}`}
                   style={{ width: `${pct}%` }}
                 />
               </div>

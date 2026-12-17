@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useLocale } from "@/lib/locale-context";
 
 export interface ToolTraceItem {
   tool: string;
@@ -15,54 +16,59 @@ export interface ToolTraceBarProps {
   calls: ToolTraceItem[];
 }
 
-const statusConfig: Record<
-  ToolTraceItem["status"],
-  { label: string; dotClass: string; badgeClass: string }
-> = {
-  running: {
-    label: "LIVE",
-    dotClass: "bg-amber-400 animate-pulse",
-    badgeClass: "border-amber-500/30 bg-amber-500/10 text-amber-300",
-  },
-  completed: {
-    label: "OK",
-    dotClass: "bg-emerald-400",
-    badgeClass: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  },
-  cached: {
-    label: "MOCK",
-    dotClass: "bg-sky-400",
-    badgeClass: "border-sky-500/30 bg-sky-500/10 text-sky-300",
-  },
-  error: {
-    label: "ERR",
-    dotClass: "bg-rose-400",
-    badgeClass: "border-rose-500/30 bg-rose-500/10 text-rose-300",
-  },
-};
-
 export function ToolTraceBar({ mode, calls }: ToolTraceBarProps) {
+  const { t } = useLocale();
   const safeCalls = Array.isArray(calls) ? calls : [];
   const totalLatency = safeCalls.reduce((acc, c) => acc + (Number(c.latencyMs) || 0), 0);
 
+  const statusConfig: Record<
+    ToolTraceItem["status"],
+    { label: string; dotClass: string; badgeClass: string }
+  > = {
+    running: {
+      label: t.traceStatusRunning,
+      dotClass: "sr-dot-amber sr-pulse",
+      badgeClass: "sr-status-amber",
+    },
+    completed: {
+      label: t.traceStatusCompleted,
+      dotClass: "sr-dot-teal",
+      badgeClass: "sr-status-teal",
+    },
+    cached: {
+      label: t.traceStatusCached,
+      dotClass: "sr-dot-gold",
+      badgeClass: "sr-status-gold",
+    },
+    error: {
+      label: t.traceStatusError,
+      dotClass: "sr-dot-coral",
+      badgeClass: "sr-status-coral",
+    },
+  };
+
   return (
-    <div className="sr-card sr-trace-bar">
+    <div className="sr-card sr-trace-bar" data-spotlight="true">
       <div className="sr-trace-header">
         <div className="sr-trace-title-group">
           <span className="sr-trace-icon" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
             </svg>
           </span>
-          <span className="sr-label">MONID TOOL TRACE</span>
-          <span className={`sr-pill ${mode === "live" ? "sr-pill-emerald" : "sr-pill-sky"}`}>
-            {mode === "live" ? "Live Monid API" : "Curated Fallback"}
+          <span className="sr-label">{t.traceLabel}</span>
+          <span className={`sr-pill ${mode === "live" ? "sr-pill-teal" : "sr-pill-gold"}`}>
+            {mode === "live" ? t.traceLiveApi : t.traceFallback}
           </span>
         </div>
-        <div className="sr-trace-meta">
-          <span className="sr-mono">{safeCalls.length} calls</span>
-          <span className="sr-dot-sep">·</span>
-          <span className="sr-mono">{totalLatency} ms total</span>
+        <div className="sr-trace-meta sr-tabular">
+          <span className="sr-mono">
+            {safeCalls.length} {t.traceCallsUnit}
+          </span>
+          <span className="sr-dot-sep">/</span>
+          <span className="sr-mono">
+            {totalLatency} {t.traceTotalMs}
+          </span>
         </div>
       </div>
 
@@ -77,14 +83,14 @@ export function ToolTraceBar({ mode, calls }: ToolTraceBarProps) {
                   <span className="sr-mono sr-trace-tool-name">{call.tool}</span>
                 </div>
                 <div className="sr-trace-chip-right">
-                  <span className="sr-mono sr-trace-ms">{call.latencyMs}ms</span>
+                  <span className="sr-mono sr-tabular sr-trace-ms">{call.latencyMs}ms</span>
                   <span className={`sr-mini-badge ${st.badgeClass}`}>{st.label}</span>
                 </div>
               </div>
               <div className="sr-trace-query" title={call.query}>
                 {call.query}
               </div>
-              {call.source && <div className="sr-trace-source">{call.source}</div>}
+              {call.source && <div className="sr-trace-source sr-mono">{call.source}</div>}
             </div>
           );
         })}

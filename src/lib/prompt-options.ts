@@ -38,9 +38,9 @@ matrix = ComparisonMatrix("Head-to-Head Technical Matrix", [
   { contender: "Qwen3.8", tagline: "Deep reasoning & large repos", values: { swe: "72.6%", price: "$1.05", ttft: "520ms", context: "256K" }, numericValues: { swe: 72.6, price: 1.05, ttft: 520, context: 256 } }
 ], "DeepSeek V4.1 Flash")
 chart = MetricChart("Cost, Speed & Capability Index", ["Coding Accuracy", "Speed / TTFT", "Cost Efficiency", "Tool Calling", "Context Depth"], [
-  { name: "DeepSeek V4.1 Flash", color: "#34d399", values: [92, 95, 96, 89, 84] },
-  { name: "GLM-5.3", color: "#38bdf8", values: [88, 84, 82, 94, 84] },
-  { name: "Qwen3.8", color: "#a78bfa", values: [95, 76, 72, 90, 97] }
+  { name: "DeepSeek V4.1 Flash", color: "#D6AD5C", values: [92, 95, 96, 89, 84] },
+  { name: "GLM-5.3", color: "#39C7B0", values: [88, 84, 82, 94, 84] },
+  { name: "Qwen3.8", color: "#F4A259", values: [95, 76, 72, 90, 97] }
 ], "bar")
 cost = CostSimulator("Monthly Agent Token TCO", "M tokens / mo", [
   { name: "DeepSeek V4.1 Flash", baseMonthlyCost: 40, costPerMillionTokens: 0.42, note: "Dedicated cache tier + $0.42/M blended" },

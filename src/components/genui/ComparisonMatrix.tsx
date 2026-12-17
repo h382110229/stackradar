@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useLocale } from "@/lib/locale-context";
 
 export interface MatrixColumn {
   key: string;
@@ -41,6 +42,7 @@ export function ComparisonMatrix({
   winnerName,
   onDrillDown,
 }: ComparisonMatrixProps) {
+  const { t } = useLocale();
   const safeCols = useMemo(() => (Array.isArray(columns) ? columns : []), [columns]);
   const safeRows = useMemo(() => (Array.isArray(rows) ? rows : []), [rows]);
 
@@ -54,7 +56,6 @@ export function ComparisonMatrix({
     return extractNumber(row.values?.[colKey]);
   };
 
-  // Compute best-in-column numeric value per column
   const bestPerColumn = useMemo(() => {
     const map: Record<string, number | null> = {};
     for (const col of safeCols) {
@@ -90,7 +91,14 @@ export function ComparisonMatrix({
       const sa = String(a.values?.[sortKey] ?? "");
       const sb = String(b.values?.[sortKey] ?? "");
       const cmp = sa.localeCompare(sb);
-      const dir = col?.higherIsBetter === false ? (sortDir === "asc" ? -1 : 1) : sortDir === "asc" ? 1 : -1;
+      const dir =
+        col?.higherIsBetter === false
+          ? sortDir === "asc"
+            ? -1
+            : 1
+          : sortDir === "asc"
+            ? 1
+            : -1;
       return cmp * dir;
     });
   }, [safeRows, safeCols, sortKey, sortDir]);
@@ -105,13 +113,13 @@ export function ComparisonMatrix({
   };
 
   return (
-    <section className="sr-card sr-matrix-card">
+    <section className="sr-card sr-matrix-card" data-spotlight="true">
       <div className="sr-card-header">
         <div>
-          <span className="sr-label">COMPARISON MATRIX</span>
+          <span className="sr-label">{t.matrixLabel}</span>
           <h3 className="sr-card-title">{title}</h3>
         </div>
-        <span className="sr-hint">Click any column to sort · Best-in-column highlighted</span>
+        <span className="sr-hint">{t.matrixHint}</span>
       </div>
 
       <div className="sr-table-wrap">
@@ -124,8 +132,8 @@ export function ComparisonMatrix({
                   className="sr-th-btn"
                   onClick={() => handleSort("__contender")}
                 >
-                  <span>Contender</span>
-                  <span className="sr-sort-ind">
+                  <span>{t.matrixContenderCol}</span>
+                  <span className="sr-sort-ind sr-mono">
                     {sortKey === "__contender" ? (sortDir === "asc" ? "↑" : "↓") : "⇅"}
                   </span>
                 </button>
@@ -141,7 +149,7 @@ export function ComparisonMatrix({
                       {col.label}
                       {col.unit ? <span className="sr-th-unit"> ({col.unit})</span> : null}
                     </span>
-                    <span className="sr-sort-ind">
+                    <span className="sr-sort-ind sr-mono">
                       {sortKey === col.key ? (sortDir === "asc" ? "↑" : "↓") : "⇅"}
                     </span>
                   </button>
@@ -162,7 +170,7 @@ export function ComparisonMatrix({
                   <td className="sr-td-contender">
                     <div className="sr-td-contender-name">
                       <span>{row.contender}</span>
-                      {isWinner && <span className="sr-mini-badge sr-badge-win">TOP</span>}
+                      {isWinner && <span className="sr-mini-badge sr-status-gold">{t.matrixTopBadge}</span>}
                     </div>
                     {row.tagline && <div className="sr-td-tagline">{row.tagline}</div>}
                   </td>
@@ -173,7 +181,7 @@ export function ComparisonMatrix({
                     const isBest = best !== null && num !== null && num === best;
                     return (
                       <td key={col.key} className="sr-td-val">
-                        <span className={`sr-cell-val ${isBest ? "sr-cell-best" : ""}`}>
+                        <span className={`sr-cell-val sr-tabular ${isBest ? "sr-cell-best" : ""}`}>
                           {String(raw)}
                         </span>
                       </td>

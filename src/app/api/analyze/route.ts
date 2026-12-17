@@ -7,6 +7,7 @@ import {
   buildOpenUILangDrillDown,
   buildOpenUILangWorkbench,
 } from "@/lib/datasets";
+import type { Locale } from "@/lib/i18n";
 import { runMonidResearch } from "@/lib/monid";
 import { promptOptions } from "@/lib/prompt-options";
 
@@ -29,7 +30,13 @@ function resolveLlmConfig() {
       : baseURL.includes("thesys")
         ? "OpenUI Gateway"
         : "OpenAI-Compatible LLM";
-    return { apiKey: llmApiKey, baseURL, model, providerLabel, isGateway: baseURL.includes("thesys") };
+    return {
+      apiKey: llmApiKey,
+      baseURL,
+      model,
+      providerLabel,
+      isGateway: baseURL.includes("thesys"),
+    };
   }
 
   if (thesysApiKey) {
@@ -51,7 +58,7 @@ export async function GET() {
   return Response.json({
     hasLlmKey: Boolean(llm),
     hasMonidKey,
-    providerLabel: llm?.providerLabel ?? "Demo Stream Mode",
+    providerLabel: llm?.providerLabel ?? "Demo Stream",
     model: llm?.model ?? "openui-curated-stream",
   });
 }
@@ -60,18 +67,20 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as {
     query?: string;
     drillDownTarget?: string;
+    locale?: string;
   };
 
   const query = typeof body.query === "string" ? body.query.trim() : "";
   const drillDownTarget =
     typeof body.drillDownTarget === "string" ? body.drillDownTarget.trim() : undefined;
+  const locale: Locale = body.locale === "zh" ? "zh" : "en";
 
   if (!query) {
     return Response.json({ error: "query is required" }, { status: 400 });
   }
 
   // 1. Run Monid tool layer (live if MONID_API_KEY is set, curated fallback otherwise)
-  const research = await runMonidResearch(query, drillDownTarget);
+  const research = await runMonidResearch(query, drillDownTarget, locale);
   const llmConfig = resolveLlmConfig();
 
   // 2. If an LLM key is configured, stream OpenUI Lang from the model
@@ -82,16 +91,24 @@ export async function POST(req: Request) {
         apiKey: llmConfig.apiKey,
       });
 
-      const systemPrompt = generateSystemPrompt({
+      const languageInstruction =
+        locale === "zh"
+          ? "Respond with all natural-language UI strings in concise Simplified Chinese (keep technical proper nouns like model names, library names, and units in English)."
+          : "Respond with all natural-language UI strings in crisp, concise English.";
+
+      const baseSystemPrompt = generateSystemPrompt({
         cloud: llmConfig.isGateway,
         library,
         promptOptions,
       });
 
+      const systemPrompt = `${baseSystemPrompt}\n\n# Output Language\n${languageInstruction}`;
+
       const userPrompt = drillDownTarget
         ? [
             `Original comparison query: "${query}"`,
             `User clicked to drill down into contender: "${drillDownTarget}"`,
+            `Target locale: ${locale}`,
             `Monid Tool Mode: ${research.mode}`,
             `Monid Tool Calls JSON: ${JSON.stringify(research.calls)}`,
             `Monid Research Findings:\n${research.contextSummary}`,
@@ -99,6 +116,7 @@ export async function POST(req: Request) {
           ].join("\n\n")
         : [
             `User comparison query: "${query}"`,
+            `Target locale: ${locale}`,
             `Monid Tool Mode: ${research.mode}`,
             `Monid Tool Calls JSON: ${JSON.stringify(research.calls)}`,
             `Monid Research Findings:\n${research.contextSummary}`,
@@ -119,6 +137,7 @@ export async function POST(req: Request) {
           "Cache-Control": "no-cache, no-transform",
           "X-StackRadar-Mode": research.mode,
           "X-StackRadar-Provider": llmConfig.providerLabel,
+          "X-StackRadar-Locale": locale,
         },
       });
     } catch (err) {
@@ -128,7 +147,13 @@ export async function POST(req: Request) {
 
   // 3. Graceful Demo Stream Fallback: progressively stream valid OpenUI Lang
   const openUiProgram = drillDownTarget
-    ? buildOpenUILangDrillDown(research.dataset, drillDownTarget, research.mode, research.calls)
+    ? buildOpenUILangDrillDown(
+        research.dataset,
+        drillDownTarget,
+        research.mode,
+        research.calls,
+        locale,
+      )
     : buildOpenUILangWorkbench(research.dataset, research.mode, research.calls);
 
   const lines = openUiProgram.split("\n");
@@ -139,14 +164,13 @@ export async function POST(req: Request) {
       for (let i = 0; i < lines.length; i++) {
         if (req.signal.aborted) break;
         const line = lines[i] + (i < lines.length - 1 ? "\n" : "");
-        // Stream in small chunks so the progressive OpenUI Renderer visibly builds each panel
         const chunkSize = 180;
         for (let offset = 0; offset < line.length; offset += chunkSize) {
           if (req.signal.aborted) break;
           controller.enqueue(encoder.encode(line.slice(offset, offset + chunkSize)));
-          await new Promise((r) => setTimeout(r, 18));
+          await new Promise((r) => setTimeout(r, 16));
         }
-        await new Promise((r) => setTimeout(r, 65));
+        await new Promise((r) => setTimeout(r, 55));
       }
       controller.close();
     },
@@ -157,7 +181,8 @@ export async function POST(req: Request) {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-cache, no-transform",
       "X-StackRadar-Mode": research.mode,
-      "X-StackRadar-Provider": "Demo Stream Mode",
+      "X-StackRadar-Provider": "Demo Stream",
+      "X-StackRadar-Locale": locale,
     },
   });
 }

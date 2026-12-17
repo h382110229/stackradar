@@ -1,5 +1,6 @@
 import type { ToolTraceItem } from "@/components/genui/ToolTraceBar";
 import { resolveDatasetForQuery, type PresetDataset } from "./datasets";
+import type { Locale } from "./i18n";
 
 export interface MonidResearchResult {
   mode: "live" | "demo";
@@ -97,8 +98,9 @@ async function callMonidEndpoint(
 export async function runMonidResearch(
   query: string,
   drillDownTarget?: string,
+  locale: Locale = "en",
 ): Promise<MonidResearchResult> {
-  const dataset = resolveDatasetForQuery(query);
+  const dataset = resolveDatasetForQuery(query, locale);
   const apiKey = process.env.MONID_API_KEY?.trim();
   const baseUrl = process.env.MONID_BASE_URL?.trim() || "https://api.monid.ai/v1";
 
@@ -107,14 +109,20 @@ export async function runMonidResearch(
       ? [
           {
             tool: "monid.docs.architecture",
-            query: `${drillDownTarget} production best practices & gotchas`,
+            query:
+              locale === "zh"
+                ? `${drillDownTarget} 生产架构最佳实践与避坑指南`
+                : `${drillDownTarget} production best practices & gotchas`,
             latencyMs: 126,
             status: "cached",
             source: "docs-index",
           },
           {
             tool: "monid.github.releases",
-            query: `${drillDownTarget} recent benchmarks & SDK config`,
+            query:
+              locale === "zh"
+                ? `${drillDownTarget} 最新基准测试与 SDK 接入配置`
+                : `${drillDownTarget} recent benchmarks & SDK config`,
             latencyMs: 98,
             status: "cached",
             source: "release-feed",
@@ -127,6 +135,7 @@ export async function runMonidResearch(
       calls: mockCalls,
       contextSummary: JSON.stringify({
         source: "curated-fallback",
+        locale,
         title: dataset.title,
         verdict: dataset.verdict,
         matrix: dataset.matrix,
@@ -182,12 +191,12 @@ export async function runMonidResearch(
   const liveSuccessCount = settled.filter((s) => s.trace.status === "completed").length;
 
   if (liveSuccessCount === 0) {
-    // Graceful fallback if key is invalid or Monid API is offline
     return {
       mode: "demo",
       calls: dataset.mockTraces,
       contextSummary: JSON.stringify({
         source: "curated-fallback-after-error",
+        locale,
         title: dataset.title,
         verdict: dataset.verdict,
         matrix: dataset.matrix,
