@@ -1,0 +1,518 @@
+{
+  "root": "Workbench",
+  "components": {
+    "Workbench": {
+      "signature": "Workbench(title: string, children: (ToolTraceBar | VerdictBanner | ComparisonMatrix | MetricChart | CostSimulator | DrillDownPanel)[], subtitle?: string, category?: string)",
+      "description": "Top-level StackRadar decision workbench container holding the header and structured decision panels."
+    },
+    "ToolTraceBar": {
+      "signature": "ToolTraceBar(mode: \"live\" | \"demo\", calls: {tool: string, query: string, latencyMs: number, status: \"running\" | \"completed\" | \"cached\" | \"error\", source?: string}[])",
+      "description": "Displays live or completed Monid tool lookups (tool name, query, latency in ms, and status badge)."
+    },
+    "VerdictBanner": {
+      "signature": "VerdictBanner(winner: string, tagline: string, confidence: number, bestFor: string, tradeoffs: string[], contenders?: {name: string, role: string, score: number, badge?: string}[])",
+      "description": "Displays the recommended winner, confidence score (0-100), best-for tag, 2-3 trade-off bullets, and clickable contender cards for drill-down."
+    },
+    "ComparisonMatrix": {
+      "signature": "ComparisonMatrix(title: string, columns: {key: string, label: string, unit?: string, higherIsBetter?: boolean}[], rows: {contender: string, tagline?: string, values: Record<string, string | number>, numericValues?: Record<string, number>}[], winnerName?: string)",
+      "description": "Sortable comparison table with automatic best-in-column highlighting. Include numericValues for every numeric column so sorting and best-value pills work cleanly."
+    },
+    "MetricChart": {
+      "signature": "MetricChart(title: string, metrics: string[], series: {name: string, color?: string, values: number[]}[], defaultView?: \"bar\" | \"radar\")",
+      "description": "Interactive Bar / Radar chart comparing normalized 0-100 scores across cost, speed, capability, and operational metrics."
+    },
+    "CostSimulator": {
+      "signature": "CostSimulator(title: string, unitLabel: string, contenders: {name: string, baseMonthlyCost: number, costPerMillionTokens: number, note?: string}[], minVolume?: number, maxVolume?: number, defaultVolume?: number)",
+      "description": "Interactive client-side slider (monthly volume 1-500) that dynamically recalculates monthly cost per contender and highlights when the cost winner flips."
+    },
+    "DrillDownPanel": {
+      "signature": "DrillDownPanel(contender: string, category: string, summary: string, strengths: string[], gotchas: string[], productionChecklist: string[], snippetLabel?: string, snippetCode?: string)",
+      "description": "Structured deep-dive panel for a single contender showing summary, strengths, gotchas, production checklist, and a quick-start config snippet."
+    }
+  },
+  "componentGroups": [
+    {
+      "name": "Decision Workbench",
+      "components": [
+        "Workbench",
+        "ToolTraceBar",
+        "VerdictBanner",
+        "ComparisonMatrix",
+        "MetricChart",
+        "CostSimulator",
+        "DrillDownPanel"
+      ]
+    }
+  ],
+  "actions": {
+    "DrillDown": {
+      "signature": "DrillDown(contender: string)",
+      "description": "Open a structured deep-dive panel for a specific contender."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Workbench": {
+        "$ref": "#/$defs/Workbench"
+      },
+      "ToolTraceBar": {
+        "$ref": "#/$defs/ToolTraceBar"
+      },
+      "VerdictBanner": {
+        "$ref": "#/$defs/VerdictBanner"
+      },
+      "ComparisonMatrix": {
+        "$ref": "#/$defs/ComparisonMatrix"
+      },
+      "MetricChart": {
+        "$ref": "#/$defs/MetricChart"
+      },
+      "CostSimulator": {
+        "$ref": "#/$defs/CostSimulator"
+      },
+      "DrillDownPanel": {
+        "$ref": "#/$defs/DrillDownPanel"
+      }
+    },
+    "required": [
+      "Workbench",
+      "ToolTraceBar",
+      "VerdictBanner",
+      "ComparisonMatrix",
+      "MetricChart",
+      "CostSimulator",
+      "DrillDownPanel"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Workbench": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ToolTraceBar"
+                },
+                {
+                  "$ref": "#/$defs/VerdictBanner"
+                },
+                {
+                  "$ref": "#/$defs/ComparisonMatrix"
+                },
+                {
+                  "$ref": "#/$defs/MetricChart"
+                },
+                {
+                  "$ref": "#/$defs/CostSimulator"
+                },
+                {
+                  "$ref": "#/$defs/DrillDownPanel"
+                }
+              ]
+            }
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Top-level StackRadar decision workbench container holding the header and structured decision panels."
+      },
+      "ToolTraceBar": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "demo"
+            ]
+          },
+          "calls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "query": {
+                  "type": "string"
+                },
+                "latencyMs": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "running",
+                    "completed",
+                    "cached",
+                    "error"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tool",
+                "query",
+                "latencyMs",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "calls"
+        ],
+        "additionalProperties": false,
+        "description": "Displays live or completed Monid tool lookups (tool name, query, latency in ms, and status badge)."
+      },
+      "VerdictBanner": {
+        "type": "object",
+        "properties": {
+          "winner": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "bestFor": {
+            "type": "string"
+          },
+          "tradeoffs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "contenders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number"
+                },
+                "badge": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "role",
+                "score"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "winner",
+          "tagline",
+          "confidence",
+          "bestFor",
+          "tradeoffs"
+        ],
+        "additionalProperties": false,
+        "description": "Displays the recommended winner, confidence score (0-100), best-for tag, 2-3 trade-off bullets, and clickable contender cards for drill-down."
+      },
+      "ComparisonMatrix": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "higherIsBetter": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "contender": {
+                  "type": "string"
+                },
+                "tagline": {
+                  "type": "string"
+                },
+                "values": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                },
+                "numericValues": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "contender",
+                "values"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "winnerName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "columns",
+          "rows"
+        ],
+        "additionalProperties": false,
+        "description": "Sortable comparison table with automatic best-in-column highlighting. Include numericValues for every numeric column so sorting and best-value pills work cleanly."
+      },
+      "MetricChart": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string"
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "values"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "defaultView": {
+            "type": "string",
+            "enum": [
+              "bar",
+              "radar"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "metrics",
+          "series"
+        ],
+        "additionalProperties": false,
+        "description": "Interactive Bar / Radar chart comparing normalized 0-100 scores across cost, speed, capability, and operational metrics."
+      },
+      "CostSimulator": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "unitLabel": {
+            "type": "string"
+          },
+          "contenders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "baseMonthlyCost": {
+                  "type": "number"
+                },
+                "costPerMillionTokens": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "baseMonthlyCost",
+                "costPerMillionTokens"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "minVolume": {
+            "type": "number"
+          },
+          "maxVolume": {
+            "type": "number"
+          },
+          "defaultVolume": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "title",
+          "unitLabel",
+          "contenders"
+        ],
+        "additionalProperties": false,
+        "description": "Interactive client-side slider (monthly volume 1-500) that dynamically recalculates monthly cost per contender and highlights when the cost winner flips."
+      },
+      "DrillDownPanel": {
+        "type": "object",
+        "properties": {
+          "contender": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "strengths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gotchas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "productionChecklist": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "snippetLabel": {
+            "type": "string"
+          },
+          "snippetCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contender",
+          "category",
+          "summary",
+          "strengths",
+          "gotchas",
+          "productionChecklist"
+        ],
+        "additionalProperties": false,
+        "description": "Structured deep-dive panel for a single contender showing summary, strengths, gotchas, production checklist, and a quick-start config snippet."
+      }
+    },
+    "actions": {
+      "DrillDown": {
+        "description": "Open a structured deep-dive panel for a specific contender.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "contender": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "contender"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "id": "stackradar",
+  "promptOptions": {
+    "preamble": "You are StackRadar, a senior staff engineer and technical decision workbench.\nInstead of writing prose or chat walls, you ALWAYS respond exclusively in valid OpenUI Lang using the StackRadar component library.\nEvery decision must be grounded in the Monid tool lookup data provided in the user context.",
+    "additionalRules": [
+      "Always start with `root = Workbench(title, [trace, verdict, matrix, chart, cost], subtitle, category)` so the workbench streams top-to-bottom.",
+      "Include all 5 core panels on every comparison query: ToolTraceBar, VerdictBanner, ComparisonMatrix, MetricChart, and CostSimulator.",
+      "For drill-down requests (when asked to drill down into a single contender), output `root = Workbench(title, [trace, detail], subtitle, category)` using ToolTraceBar and DrillDownPanel.",
+      "Keep every string concise, scannable, and high-signal. Never output markdown paragraphs outside OpenUI Lang.",
+      "In ComparisonMatrix, supply numericValues for every numeric column so sorting and automatic best-in-column highlighting work accurately.",
+      "In CostSimulator, set realistic baseMonthlyCost and costPerMillionTokens (or unit cost) so dragging the slider from 1 to 500 demonstrates real TCO scaling and winner flips where applicable."
+    ],
+    "examples": [
+      "root = Workbench(\"LLM Coding Agent Decision\", [trace, verdict, matrix, chart, cost], \"Live Monid pricing & SWE-bench comparison\", \"LLM APIs\")\ntrace = ToolTraceBar(\"live\", [\n  { tool: \"monid.search.pricing\", query: \"DeepSeek V4.1 Flash vs GLM-5.3 vs Qwen3.8 token pricing\", latencyMs: 142, status: \"completed\", source: \"provider-docs\" },\n  { tool: \"monid.benchmarks.query\", query: \"SWE-bench Verified coding agent latency\", latencyMs: 188, status: \"completed\", source: \"eval-index\" }\n])\nverdict = VerdictBanner(\"DeepSeek V4.1 Flash\", \"Best blend of SWE-bench accuracy, ultra-low token cost, and sub-second TTFT for multi-step coding agents.\", 92, \"High-volume autonomous coding agents\", [\n  \"Qwen3.8 leads on 256k long-context repo refactors but costs 2.4x more at scale.\",\n  \"GLM-5.3 has strong tool-calling stability with slightly higher p95 latency.\",\n  \"DeepSeek V4.1 Flash flips to #1 TCO above 25M tokens/month.\"\n], [\n  { name: \"DeepSeek V4.1 Flash\", role: \"Speed + Cost Leader\", score: 93, badge: \"Best Overall\" },\n  { name: \"GLM-5.3\", role: \"Tool-Use Specialist\", score: 88, badge: \"Reliable Tools\" },\n  { name: \"Qwen3.8\", role: \"Long-Context Heavyweight\", score: 90, badge: \"256K Context\" }\n])\nmatrix = ComparisonMatrix(\"Head-to-Head Technical Matrix\", [\n  { key: \"swe\", label: \"SWE-bench\", unit: \"%\", higherIsBetter: true },\n  { key: \"price\", label: \"Blended Cost\", unit: \"$/1M\", higherIsBetter: false },\n  { key: \"ttft\", label: \"TTFT\", unit: \"ms\", higherIsBetter: false },\n  { key: \"context\", label: \"Context\", unit: \"K\", higherIsBetter: true }\n], [\n  { contender: \"DeepSeek V4.1 Flash\", tagline: \"Fast MoE coding model\", values: { swe: \"71.4%\", price: \"$0.42\", ttft: \"310ms\", context: \"128K\" }, numericValues: { swe: 71.4, price: 0.42, ttft: 310, context: 128 } },\n  { contender: \"GLM-5.3\", tagline: \"Enterprise agentic model\", values: { swe: \"69.8%\", price: \"$0.78\", ttft: \"440ms\", context: \"128K\" }, numericValues: { swe: 69.8, price: 0.78, ttft: 440, context: 128 } },\n  { contender: \"Qwen3.8\", tagline: \"Deep reasoning & large repos\", values: { swe: \"72.6%\", price: \"$1.05\", ttft: \"520ms\", context: \"256K\" }, numericValues: { swe: 72.6, price: 1.05, ttft: 520, context: 256 } }\n], \"DeepSeek V4.1 Flash\")\nchart = MetricChart(\"Cost, Speed & Capability Index\", [\"Coding Accuracy\", \"Speed / TTFT\", \"Cost Efficiency\", \"Tool Calling\", \"Context Depth\"], [\n  { name: \"DeepSeek V4.1 Flash\", color: \"#34d399\", values: [92, 95, 96, 89, 84] },\n  { name: \"GLM-5.3\", color: \"#38bdf8\", values: [88, 84, 82, 94, 84] },\n  { name: \"Qwen3.8\", color: \"#a78bfa\", values: [95, 76, 72, 90, 97] }\n], \"bar\")\ncost = CostSimulator(\"Monthly Agent Token TCO\", \"M tokens / mo\", [\n  { name: \"DeepSeek V4.1 Flash\", baseMonthlyCost: 40, costPerMillionTokens: 0.42, note: \"Dedicated cache tier + $0.42/M blended\" },\n  { name: \"GLM-5.3\", baseMonthlyCost: 0, costPerMillionTokens: 0.78, note: \"Zero base fee, $0.78/M blended\" },\n  { name: \"Qwen3.8\", baseMonthlyCost: 0, costPerMillionTokens: 1.05, note: \"Zero base fee, $1.05/M blended\" }\n], 1, 500, 50)"
+    ]
+  }
+}
