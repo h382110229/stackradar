@@ -50,6 +50,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# demo recordings
+# demo recordings & stray shell cache
 stackradar-demo.webm
 *.webm
+Microsoft/
