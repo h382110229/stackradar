@@ -81,8 +81,9 @@ export function VerdictBanner({
             <span className="sr-hint">{t.verdictContendersHint}</span>
           </div>
           <div className="sr-contender-cards">
-            {safeContenders.map((c, idx) => {
-              const isWinner = c.name.toLowerCase() === winner.toLowerCase();
+            {safeContenders.filter(Boolean).map((c, idx) => {
+              const isWinner =
+                Boolean(c.name && winner) && c.name.toLowerCase() === winner.toLowerCase();
               return (
                 <button
                   key={`${c.name}-${idx}`}

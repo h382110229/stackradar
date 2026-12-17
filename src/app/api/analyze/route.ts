@@ -24,7 +24,7 @@ function resolveLlmConfig() {
     const baseURL =
       process.env.LLM_BASE_URL?.trim() || "https://api.tokenfactory.nebius.com/v1/";
     const model =
-      process.env.LLM_MODEL?.trim() || "meta-llama/Meta-Llama-3.1-70B-Instruct";
+      process.env.LLM_MODEL?.trim() || "deepseek-ai/DeepSeek-V4.1-Flash-1017";
     const providerLabel = baseURL.includes("nebius")
       ? "Nebius Token Factory"
       : baseURL.includes("thesys")

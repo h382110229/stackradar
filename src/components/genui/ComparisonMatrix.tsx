@@ -158,9 +158,13 @@ export function ComparisonMatrix({
             </tr>
           </thead>
           <tbody>
-            {sortedRows.map((row, rIdx) => {
+            {sortedRows.filter(Boolean).map((row, rIdx) => {
               const isWinner =
-                winnerName && row.contender.toLowerCase() === winnerName.toLowerCase();
+                Boolean(
+                  winnerName &&
+                  row.contender &&
+                  row.contender.toLowerCase() === winnerName.toLowerCase(),
+                );
               return (
                 <tr
                   key={`${row.contender}-${rIdx}`}

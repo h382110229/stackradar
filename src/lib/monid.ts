@@ -16,6 +16,22 @@ interface MonidSearchHit {
   content?: string;
 }
 
+interface MonidRunResponse {
+  status?: string;
+  reason?: string;
+  providerResponse?: {
+    httpStatus?: number;
+  };
+  output?: {
+    results?: MonidSearchHit[];
+    data?: MonidSearchHit[];
+    answer?: string | null;
+  };
+  results?: MonidSearchHit[];
+  data?: MonidSearchHit[];
+  answer?: string | null;
+}
+
 async function callMonidEndpoint(
   baseUrl: string,
   apiKey: string,
@@ -25,15 +41,25 @@ async function callMonidEndpoint(
 ): Promise<{ trace: ToolTraceItem; summary: string }> {
   const started = performance.now();
   try {
-    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/search`, {
+    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/run`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
-        "x-api-key": apiKey,
       },
-      body: JSON.stringify({ query, limit: 4 }),
-      signal: AbortSignal.timeout(6500),
+      body: JSON.stringify({
+        provider: "tavily",
+        endpoint: "/search",
+        input: {
+          body: {
+            query,
+            max_results: 4,
+            search_depth: "fast",
+            include_answer: true,
+          },
+        },
+      }),
+      signal: AbortSignal.timeout(18000),
     });
 
     const latencyMs = Math.max(1, Math.round(performance.now() - started));
@@ -51,14 +77,28 @@ async function callMonidEndpoint(
       };
     }
 
-    const data = (await res.json()) as {
-      results?: MonidSearchHit[];
-      data?: MonidSearchHit[];
-      answer?: string;
-    };
-    const hits = data.results ?? data.data ?? [];
+    const data = (await res.json()) as MonidRunResponse;
+    const providerStatus = data.providerResponse?.httpStatus ?? 200;
+    if (
+      (data.status && data.status !== "COMPLETED") ||
+      providerStatus >= 400
+    ) {
+      return {
+        trace: {
+          tool: toolName,
+          query,
+          latencyMs,
+          status: "error",
+          source: data.status !== "COMPLETED" ? data.status ?? "error" : `HTTP ${providerStatus}`,
+        },
+        summary: "",
+      };
+    }
+
+    const payload = data.output ?? data;
+    const hits = payload.results ?? payload.data ?? [];
     const text =
-      data.answer ||
+      payload.answer ||
       hits
         .slice(0, 3)
         .map((h) => `${h.title ?? ""}: ${h.snippet ?? h.content ?? ""}`.trim())
